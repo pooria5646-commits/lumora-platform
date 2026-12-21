@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMORA | داشبورد دانش‌آموز</title><style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,sans-serif;
+ background:linear-gradient(135deg,#080b20,#17113b,#071c35);
+ color:white;
+ min-height:100vh;
+}
+header{
+ padding:22px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #ffffff20;
+}
+.logo{font-size:25px;font-weight:bold;color:#66eaff;letter-spacing:3px}
+.logout{
+ background:#ff496b;color:white;border:0;
+ padding:11px 18px;border-radius:10px;
+ cursor:pointer;font-weight:bold;
+}
+main{max-width:1100px;margin:45px auto;padding:20px}
+.welcome{
+ background:#ffffff10;border:1px solid #ffffff20;
+ border-radius:22px;padding:30px;margin-bottom:25px;
+}
+h1{font-size:27px;color:#66eaff}
+.email{color:#bbb;direction:ltr;text-align:right}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:18px;
+}
+.card{
+ background:#ffffff10;border:1px solid #ffffff20;
+ border-radius:20px;padding:25px;min-height:150px;
+}
+.card h3{color:#66eaff;margin-top:0}
+.card p{color:#ccc;line-height:2}
+.notice{
+ color:#aaa;text-align:center;margin-top:30px;
+ font-size:13px;line-height:2;
+}
+#status{text-align:center;color:#66eaff;padding:25px}
+</style></head><body><header>
+ <div class="logo">LUMORA</div>
+ <button class="logout" onclick="logout()">خروج از حساب</button>
+</header><main>
+ <div id="status">در حال بررسی حساب کاربری...</div> <section id="dashboard" style="display:none">
+  <div class="welcome">
+   <h1>خوش آمدی، <span id="userName">دانش‌آموز</span> عزیز! ✨</h1>
+   <p>به فضای یادگیری هوشمند LUMORA خوش آمدی.</p>
+   <p class="email" id="userEmail"></p>
+  </div>  <div class="grid">
+   <div class="card">
+    <h3>📚 دوره‌های آموزشی</h3>
+    <p>دوره‌های آموزشی شما در این بخش نمایش داده خواهند شد.</p>
+   </div>   <div class="card">
+    <h3>🎓 کلاس‌های من</h3>
+    <p>به‌زودی کلاس‌های ثبت‌نام‌شده شما اینجا قرار می‌گیرند.</p>
+   </div>   <div class="card">
+    <h3>📅 برنامه آموزشی</h3>
+    <p>برنامه کلاس‌ها و رویدادهای آموزشی شما.</p>
+   </div>   <div class="card">
+    <h3>🏆 پیشرفت تحصیلی</h3>
+    <p>گزارش پیشرفت و فعالیت‌های آموزشی شما.</p>
+   </div>
+  </div>  <p class="notice">
+   این داشبورد به حساب واقعی شما متصل است؛
+   بخش‌های آموزشی در مراحل بعدی تکمیل می‌شوند.
+  </p>
+ </section>
+</main><script>
+const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
+const PROJECT_ID = "6b28f6e100374ed2830a";
+
+async function checkAccount(){
+ try{
+  const response = await fetch(ENDPOINT + "/account",{
+   method:"GET",
+   credentials:"include",
+   headers:{
+    "X-Appwrite-Project":PROJECT_ID
+   }
+  });
+
+  if(!response.ok){
+   location.replace("auth.html");
+   return;
+  }
+
+  const user = await response.json();
+
+  document.getElementById("userName").textContent =
+   user.name || "دانش‌آموز";
+
+  document.getElementById("userEmail").textContent =
+   user.email || "";
+
+  document.getElementById("status").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+
+ }catch(error){
+  document.getElementById("status").textContent =
+   "خطا در اتصال. لطفاً اینترنت را بررسی و صفحه را دوباره باز کن.";
+ }
+}
+
+async function logout(){
+ if(!confirm("آیا می‌خواهی از حساب خود خارج شوی؟")) return;
+
+ try{
+  const response = await fetch(
+   ENDPOINT + "/account/sessions/current",
+   {
+    method:"DELETE",
+    credentials:"include",
+    headers:{
+     "X-Appwrite-Project":PROJECT_ID
+    }
+   }
+  );
+
+  if(response.ok){
+   location.replace("auth.html");
+  }else{
+   alert("خروج انجام نشد. دوباره تلاش کن.");
+  }
+ }catch(error){
+  alert("خطا در ارتباط با سرور.");
+ }
+}
+
+checkAccount();
+</script></body>
+</html>
