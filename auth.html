@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LUMORA | ورود و ثبت‌نام</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 * {
   box-sizing: border-box;
@@ -69,6 +67,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
 .switch {
   background: transparent;
   border: 1px solid #66eaff;
@@ -86,116 +89,123 @@ button {
 <body>
 
 <div class="box">
+  <h1>LUMORA</h1>
+  <p>به دنیای یادگیری هوشمند خوش آمدی</p>
 
-<h1>LUMORA</h1>
-<p>به دنیای یادگیری هوشمند خوش آمدی</p>
+  <input id="name" type="text"
+    placeholder="نام و نام خانوادگی"
+    autocomplete="name">
 
-<input id="name" type="text" placeholder="نام و نام خانوادگی">
+  <input id="email" type="email"
+    placeholder="ایمیل"
+    autocomplete="email" dir="ltr">
 
-<input id="email" type="email" placeholder="ایمیل">
+  <input id="password" type="password"
+    placeholder="رمز عبور"
+    autocomplete="current-password">
 
-<input id="password" type="password" placeholder="رمز عبور">
+  <button onclick="signup()">ثبت‌نام</button>
+  <button onclick="login()">ورود به حساب</button>
 
-<button onclick="signup()">ثبت‌نام</button>
-
-<button onclick="login()">ورود به حساب</button>
-
-<button class="switch" onclick="resetPassword()">فراموشی رمز عبور</button>
-
-<div id="message"></div>
-
+  <div id="message" role="status"></div>
 </div>
 
 <script>
+const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
+const PROJECT_ID = "6b28f6e100374ed2830a";
 
-// اطلاعات پروژه Supabase را اینجا قرار بده
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const message = document.getElementById("message");
 
 function showMessage(text) {
-  document.getElementById("message").innerText = text;
+  message.textContent = text;
+}
+
+function setBusy(busy) {
+  document.querySelectorAll("button").forEach(button => {
+    button.disabled = busy;
+  });
+}
+
+async function appwriteRequest(path, data) {
+  const response = await fetch(ENDPOINT + path, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Appwrite-Project": PROJECT_ID
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "خطا در ارتباط با Appwrite");
+  }
+
+  return result;
 }
 
 async function signup() {
-
   const name = document.getElementById("name").value.trim();
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
-  if (!name || !email || password.length < 6) {
-    showMessage("نام، ایمیل و رمز عبور حداقل ۶ کاراکتری را وارد کن.");
+  if (!name || !email || password.length < 8) {
+    showMessage("نام، ایمیل و رمز عبور حداقل ۸ کاراکتری را وارد کن.");
     return;
   }
 
+  if (!document.getElementById("email").checkValidity()) {
+    showMessage("ایمیل معتبر وارد کن.");
+    return;
+  }
+
+  setBusy(true);
   showMessage("در حال ثبت‌نام...");
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: name
-      }
-    }
-  });
+  try {
+    await appwriteRequest("/account", {
+      userId: "unique()",
+      name: name,
+      email: email,
+      password: password
+    });
 
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
-
-  if (data.session) {
-    showMessage("ثبت‌نام موفق بود! در حال ورود...");
-    location.href = "index.html";
-  } else {
-    showMessage("ثبت‌نام انجام شد. ایمیلت را برای تأیید حساب بررسی کن.");
+    showMessage("ثبت‌نام موفق بود! حالا روی ورود به حساب بزن.");
+  } catch (error) {
+    showMessage("خطا در ثبت‌نام: " + error.message);
+  } finally {
+    setBusy(false);
   }
 }
 
 async function login() {
-
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
+  if (!email || !password) {
+    showMessage("ایمیل و رمز عبور را وارد کن.");
+    return;
+  }
+
+  setBusy(true);
   showMessage("در حال ورود...");
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    await appwriteRequest("/account/sessions/email", {
+      email: email,
+      password: password
+    });
 
-  if (error) {
-    showMessage(error.message);
-    return;
+    showMessage("ورود موفق بود!");
+    location.href = "index.html";
+  } catch (error) {
+    showMessage("خطا در ورود: " + error.message);
+  } finally {
+    setBusy(false);
   }
-
-  location.href = "index.html";
 }
-
-async function resetPassword() {
-
-  const email = document.getElementById("email").value.trim();
-
-  if (!email) {
-    showMessage("ابتدا ایمیلت را وارد کن.");
-    return;
-  }
-
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(
-    email,
-    {
-      redirectTo: location.origin + "/auth.html"
-    }
-  );
-
-  showMessage(error ? error.message : "لینک بازیابی رمز عبور ارسال شد.");
-}
-
 </script>
 
 </body>
