@@ -1,183 +1,472 @@
 <!DOCTYPE html><html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LUMORA | کلاس آنلاین</title><style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b19">
+<title>LUMORA NEXUS | کلاس آنلاین</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{
+ --bg:#070a17;
+ --panel:rgba(18,25,48,.78);
+ --border:rgba(130,160,255,.15);
+ --cyan:#48eaff;
+ --purple:#9570ff;
+ --text:#f5f7ff;
+ --muted:#8793b5;
+}
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#080b18;
- color:#fff;
- font-family:Tahoma,sans-serif;
+ min-height:100vh;
+ background:
+ radial-gradient(ellipse at 15% 5%,#15265b 0,transparent 35%),
+ radial-gradient(ellipse at 90% 85%,#29134d 0,transparent 35%),
+ var(--bg);
+ color:var(--text);
+ font-family:Vazirmatn,Tahoma,sans-serif;
+ overflow-x:hidden;
 }
-header{
- height:65px;
- background:#10162a;
- border-bottom:1px solid #26304b;
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ opacity:.18;
+ background-image:radial-gradient(#a6caff 1px,transparent 1px);
+ background-size:34px 34px;
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.topbar{
+ position:sticky;
+ top:0;
+ z-index:10;
+ height:76px;
+ padding:0 4%;
  display:flex;
  align-items:center;
  justify-content:space-between;
- padding:0 20px;
+ background:rgba(7,10,23,.82);
+ backdrop-filter:blur(22px);
+ border-bottom:1px solid var(--border);
 }
-.logo{color:#55eaff;font-size:23px;font-weight:bold;letter-spacing:3px}
-.live{color:#ff5555;font-size:13px}
-.layout{
+.brand{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+.logo{
+ width:43px;
+ height:43px;
+ border-radius:15px;
  display:grid;
- grid-template-columns:1fr 340px;
- gap:15px;
- padding:15px;
- height:calc(100vh - 65px);
+ place-items:center;
+ font-size:22px;
+ font-weight:900;
+ color:white;
+ background:linear-gradient(135deg,#25dfff,#8062ff);
+ box-shadow:0 0 30px #38dfff55;
 }
-.main{display:flex;flex-direction:column;min-width:0}
-.class-title{
+.brand-name{
+ font-size:22px;
+ font-weight:900;
+ letter-spacing:3px;
+ background:linear-gradient(90deg,#62edff,#a68aff);
+ color:transparent;
+ background-clip:text;
+}
+.brand-sub{
+ font-size:10px;
+ color:var(--muted);
+ letter-spacing:2px;
+}
+.top-right{
+ display:flex;
+ align-items:center;
+ gap:15px;
+}
+.live-badge{
+ border:1px solid #ff647b55;
+ color:#ff8293;
+ background:#ff526c12;
+ padding:8px 14px;
+ border-radius:30px;
+ font-size:12px;
+}
+.live-dot{
+ display:inline-block;
+ width:7px;
+ height:7px;
+ background:#ff526c;
+ border-radius:50%;
+ margin-left:6px;
+ box-shadow:0 0 10px #ff526c;
+}
+.avatar{
+ width:39px;
+ height:39px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:linear-gradient(135deg,#25dfff,#805cff);
+ font-weight:900;
+}
+.wrapper{
+ width:min(1500px,94%);
+ margin:30px auto;
+}
+.welcome{
  display:flex;
  justify-content:space-between;
  align-items:center;
- padding:10px 5px 15px;
+ flex-wrap:wrap;
+ gap:15px;
+ margin-bottom:25px;
 }
-.video{
- flex:1;
- min-height:250px;
- background:#111a30;
- border:1px solid #293755;
- border-radius:18px;
+.welcome h1{
+ margin:0;
+ font-size:clamp(23px,3vw,34px);
+ font-weight:900;
+}
+.welcome h1 span{
+ color:var(--cyan);
+}
+.welcome p{
+ color:var(--muted);
+ margin:7px 0 0;
+ font-size:13px;
+}
+.class-code{
+ padding:10px 16px;
+ border:1px solid var(--border);
+ border-radius:13px;
+ background:#ffffff08;
+ color:#a9b6d8;
+ font-size:12px;
+}
+.content{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 350px;
+ gap:20px;
+ align-items:stretch;
+}
+.panel{
+ background:var(--panel);
+ backdrop-filter:blur(22px);
+ border:1px solid var(--border);
+ border-radius:23px;
+ box-shadow:0 20px 70px #0005;
+}
+.video-panel{
+ padding:17px;
+ min-width:0;
+}
+.panel-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:3px 3px 16px;
+}
+.panel-heading h2{
+ margin:0;
+ font-size:16px;
+}
+.panel-heading span{
+ color:var(--muted);
+ font-size:11px;
+}
+.video-frame{
+ position:relative;
+ min-height:420px;
+ height:clamp(420px,55vw,650px);
  overflow:hidden;
+ border-radius:18px;
+ background:
+ radial-gradient(ellipse at center,#1b2d58,#080e20 70%);
+ border:1px solid #91aaff20;
 }
 #meet{
  width:100%;
  height:100%;
- min-height:350px;
+}
+.video-label{
+ position:absolute;
+ z-index:2;
+ bottom:14px;
+ right:14px;
+ padding:9px 13px;
+ border-radius:11px;
+ background:#050817bb;
+ backdrop-filter:blur(10px);
+ color:white;
+ font-size:11px;
+ pointer-events:none;
+}
+.video-glow{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ border:1px solid #56eaff20;
+ border-radius:18px;
+ box-shadow:inset 0 0 70px #42dfff0b;
 }
 .controls{
  display:flex;
  justify-content:center;
  flex-wrap:wrap;
- gap:10px;
- padding:15px;
+ gap:11px;
+ padding:20px 5px 8px;
 }
-button{
- border:0;
- border-radius:12px;
- padding:13px 18px;
- background:#202b46;
+.control{
+ min-width:105px;
+ padding:12px 15px;
+ border:1px solid var(--border);
+ border-radius:15px;
+ background:#ffffff09;
+ color:#e7edff;
+ font-size:12px;
+ transition:.25s;
+}
+.control:hover{
+ transform:translateY(-3px);
+ background:#ffffff18;
+ border-color:#51dcff77;
+}
+.control.active{
+ background:#21c8e51c;
+ border-color:#4ceaff88;
+}
+.control.danger{
+ background:#f0445a;
+ border-color:#ff6d7d;
  color:white;
- font-size:14px;
- cursor:pointer;
 }
-button:hover{background:#344466}
-.leave{background:#e94455}
-.sidebar{
- background:#11182b;
- border:1px solid #293755;
- border-radius:18px;
+.control.danger:hover{background:#d92d46}
+.features{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin-top:18px;
+}
+.feature{
+ border:1px solid var(--border);
+ border-radius:15px;
+ padding:13px;
+ background:#ffffff06;
+}
+.feature strong{
+ display:block;
+ font-size:12px;
+ margin-bottom:4px;
+}
+.feature small{
+ color:var(--muted);
+ font-size:10px;
+}
+.chat-panel{
  display:flex;
  flex-direction:column;
+ min-height:650px;
+ max-height:850px;
  overflow:hidden;
- min-height:0;
 }
-.side-title{
- padding:18px;
- border-bottom:1px solid #293755;
- color:#62eaff;
- font-weight:bold;
+.chat-heading{
+ padding:20px;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.chat-heading h2{
+ margin:0;
+ font-size:16px;
+}
+.online{
+ color:#60e8bc;
+ font-size:10px;
 }
 #status{
- padding:10px;
- font-size:12px;
- color:#62eaff;
  text-align:center;
+ font-size:11px;
+ color:var(--cyan);
+ padding:10px;
+}
+.chat-subtitle{
+ padding:0 18px 10px;
+ color:var(--muted);
+ font-size:11px;
 }
 #messages{
  flex:1;
  overflow-y:auto;
- padding:12px;
+ padding:14px;
  display:flex;
  flex-direction:column;
- gap:10px;
+ gap:13px;
+}
+#messages::-webkit-scrollbar{width:5px}
+#messages::-webkit-scrollbar-thumb{
+ background:#46557b;
+ border-radius:10px;
 }
 .msg{
- background:#202b46;
- border-radius:12px;
- padding:12px;
+ padding:12px 14px;
+ border-radius:15px 15px 5px 15px;
+ background:linear-gradient(135deg,#1c2a4b,#17203a);
+ border:1px solid #8aaaff17;
+ max-width:95%;
  overflow-wrap:anywhere;
- font-size:13px;
+ animation:appear .25s ease;
 }
 .msg strong{
- color:#62eaff;
  display:block;
- margin-bottom:7px;
+ color:#69eaff;
+ font-size:12px;
+ margin-bottom:6px;
+}
+.msg div{
+ font-size:13px;
+ line-height:1.9;
 }
 .msg small{
- color:#aaa;
  display:block;
+ text-align:left;
+ color:#7e8bac;
+ font-size:9px;
  margin-top:7px;
 }
-.form{
- display:flex;
- gap:7px;
- padding:12px;
- border-top:1px solid #293755;
+@keyframes appear{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
 }
-input{
+.empty{
+ text-align:center;
+ margin:auto;
+ color:var(--muted);
+ font-size:12px;
+ line-height:2.5;
+}
+.chat-form{
+ padding:14px;
+ border-top:1px solid var(--border);
+ display:flex;
+ gap:8px;
+ background:#080d1c88;
+}
+.chat-form input{
  min-width:0;
  flex:1;
- padding:12px;
- border:1px solid #344466;
- border-radius:10px;
- background:#080f20;
+ background:#ffffff09;
+ border:1px solid var(--border);
+ outline:none;
  color:white;
- font-family:Tahoma;
-}
-.send{background:linear-gradient(90deg,#00cfff,#795cff)}
-.info{
- padding:12px;
- color:#aaa;
+ padding:13px;
+ border-radius:13px;
  font-size:12px;
- text-align:center;
 }
+.chat-form input:focus{
+ border-color:var(--cyan);
+ box-shadow:0 0 15px #48eaff16;
+}
+.send{
+ border:0;
+ border-radius:13px;
+ padding:0 18px;
+ color:#06101d;
+ font-weight:900;
+ background:linear-gradient(135deg,#55eaff,#a38aff);
+}
+.footer{
+ text-align:center;
+ color:#65718f;
+ font-size:10px;
+ padding:27px 10px;
+}
+.footer span{color:#64eaff}
 .back{
- display:block;
- text-align:center;
- padding:12px;
- color:#62eaff;
+ color:#9eafff;
  text-decoration:none;
+ font-size:12px;
 }
-@media(max-width:800px){
- .layout{
-  display:flex;
-  flex-direction:column;
-  height:auto;
- }
- .video{height:55vh;min-height:350px}
- .sidebar{height:450px}
- .class-title{font-size:13px}
- header{padding:0 12px}
+@media(max-width:1000px){
+ .content{grid-template-columns:1fr}
+ .chat-panel{min-height:550px;max-height:650px}
+ .video-frame{height:55vw;min-height:350px}
 }
-</style></head><body><header>
- <div class="logo">LUMORA</div>
- <div class="live">● کلاس آنلاین</div>
-</header><div class="layout"> <main class="main">  <div class="class-title">
-   <strong>🎓 کلاس مجازی LUMORA</strong>
-   <span>اتاق عمومی کلاس</span>
-  </div>  <div class="video">
-   <div id="meet"></div>
-  </div>  <div class="controls">
-   <button onclick="toggleAudio()">🎙️ میکروفون</button>
-   <button onclick="toggleVideo()">📷 دوربین</button>
-   <button onclick="shareScreen()">🖥️ اشتراک صفحه</button>
-   <button class="leave" onclick="leaveClass()">خروج از کلاس</button>
-  </div>  <div class="info">
-   به کلاس آنلاین LUMORA خوش آمدید ❤️
-  </div> </main> <aside class="sidebar">  <div class="side-title">💬 گفت‌وگوی کلاس</div>  <div id="status">در حال اتصال...</div>  <div id="messages"></div>  <div class="form">
-   <input id="messageInput" maxlength="2000"
-    placeholder="پیام خود را بنویس...">
-   <button class="send" id="sendButton">ارسال</button>
-  </div><a href="dashboard.html" class="back">بازگشت به داشبورد</a>
-
- </aside></div><script src="https://meet.jit.si/external_api.js"></script><script type="module">
+@media(max-width:600px){
+ .wrapper{width:94%;margin:20px auto}
+ .topbar{height:65px;padding:0 14px}
+ .brand-name{font-size:18px}
+ .brand-sub{font-size:8px}
+ .live-badge{font-size:10px;padding:7px 9px}
+ .avatar{width:34px;height:34px}
+ .video-panel{padding:10px}
+ .video-frame{height:62vw;min-height:300px}
+ .controls{gap:7px}
+ .control{min-width:calc(50% - 5px);padding:12px 5px}
+ .features{grid-template-columns:1fr}
+ .welcome h1{font-size:23px}
+}
+</style></head><body><header class="topbar">
+ <div class="brand">
+  <div class="logo">L</div>
+  <div>
+   <div class="brand-name">LUMORA</div>
+   <div class="brand-sub">THE FUTURE OF LEARNING</div>
+  </div>
+ </div> <div class="top-right">
+  <div class="live-badge"><span class="live-dot"></span>کلاس آنلاین</div>
+  <div class="avatar" id="avatar">L</div>
+ </div>
+</header><div class="wrapper"> <section class="welcome">
+  <div>
+   <h1>به کلاس <span>NEXUS</span> خوش آمدی ✦</h1>
+   <p>یادگیری متفاوت، تجربه‌ای فراتر از کلاس‌های معمولی.</p>
+  </div>
+  <div class="class-code">✦ اتاق عمومی LUMORA</div>
+ </section> <div class="content">  <main class="panel video-panel">   <div class="panel-heading">
+    <h2>◉ فضای زنده کلاس</h2>
+    <span>LIVE SESSION</span>
+   </div>   <div class="video-frame">
+    <div id="meet"></div>
+    <div class="video-glow"></div>
+    <div class="video-label">✦ LUMORA NEXUS CLASSROOM</div>
+   </div>   <div class="controls">
+    <button class="control" id="audioBtn" onclick="toggleAudio()">🎙️ میکروفون</button>
+    <button class="control" id="videoBtn" onclick="toggleVideo()">📷 دوربین</button>
+    <button class="control" onclick="shareScreen()">▣ اشتراک صفحه</button>
+    <button class="control danger" onclick="leaveClass()">خروج از کلاس ↗</button>
+   </div>   <div class="features">
+    <div class="feature">
+     <strong>🎓 محیط آموزشی</strong>
+     <small>فضای اختصاصی یادگیری</small>
+    </div>
+    <div class="feature">
+     <strong>💬 ارتباط زنده</strong>
+     <small>گفت‌وگوی اعضای کلاس</small>
+    </div>
+    <div class="feature">
+     <strong>🌐 یادگیری آنلاین</strong>
+     <small>ارتباط از هر مکان</small>
+    </div>
+   </div>  </main>  <aside class="panel chat-panel">   <div class="chat-heading">
+    <h2>✦ گفت‌وگوی کلاس</h2>
+    <span class="online">● فعال</span>
+   </div>   <div id="status">در حال اتصال به LUMORA...</div>
+   <div class="chat-subtitle">پیام‌ها در اتاق عمومی کلاس نمایش داده می‌شوند.</div>   <div id="messages">
+    <div class="empty">✦<br>به گفت‌وگوی LUMORA خوش آمدی</div>
+   </div>   <div class="chat-form">
+    <input id="messageInput" maxlength="2000"
+     placeholder="پیامت را بنویس...">
+    <button class="send" id="sendButton">ارسال ↑</button>
+   </div>   <div style="padding:12px;text-align:center;border-top:1px solid var(--border)">
+    <a class="back" href="dashboard.html">← بازگشت به داشبورد</a>
+   </div>  </aside> </div> <footer class="footer">
+  POWERED BY <span>LUMORA</span> · THE FUTURE OF LEARNING
+ </footer></div><script src="https://meet.jit.si/external_api.js"></script><script type="module">
 
 import {
- Client, Account, TablesDB, ID, Query
+ Client,Account,TablesDB,ID,Query
 } from "https://cdn.jsdelivr.net/npm/appwrite/+esm";
 
 const ENDPOINT="https://fra.cloud.appwrite.io/v1";
@@ -207,7 +496,10 @@ async function start(){
 
   currentUser=await account.get();
 
-  statusBox.textContent="متصل شدی ❤️";
+  document.getElementById("avatar").textContent=
+   (currentUser.name || "L").charAt(0);
+
+  statusBox.textContent="اتصال برقرار شد ✦";
 
   startClass();
   await loadMessages();
@@ -216,11 +508,11 @@ async function start(){
 
  }catch(error){
 
-  statusBox.textContent="ابتدا وارد حساب LUMORA شو.";
+  statusBox.textContent="برای ورود به کلاس ابتدا وارد حساب شو.";
 
   setTimeout(()=>{
    location.href="auth.html";
-  },2000);
+  },2500);
 
  }
 
@@ -230,28 +522,23 @@ function startClass(){
 
  if(typeof JitsiMeetExternalAPI==="undefined"){
   document.getElementById("meet").textContent=
-  "سرویس تماس تصویری بارگذاری نشد.";
+   "سرویس کلاس تصویری بارگذاری نشد. اتصال اینترنت را بررسی کن.";
   return;
  }
-
- const domain="meet.jit.si";
 
  const options={
   roomName:"LUMORA-CLASS-01",
   width:"100%",
   height:"100%",
   parentNode:document.querySelector("#meet"),
-
   userInfo:{
    displayName:currentUser.name || "دانش‌آموز"
   },
-
   configOverwrite:{
    prejoinPageEnabled:false,
    startWithAudioMuted:true,
    startWithVideoMuted:false
   },
-
   interfaceConfigOverwrite:{
    SHOW_JITSI_WATERMARK:false,
    SHOW_BRAND_WATERMARK:false,
@@ -259,7 +546,15 @@ function startClass(){
   }
  };
 
- api=new JitsiMeetExternalAPI(domain,options);
+ api=new JitsiMeetExternalAPI("meet.jit.si",options);
+
+ api.addEventListener("audioMuteStatusChanged",event=>{
+  document.getElementById("audioBtn").classList.toggle("active",event.muted);
+ });
+
+ api.addEventListener("videoMuteStatusChanged",event=>{
+  document.getElementById("videoBtn").classList.toggle("active",event.muted);
+ });
 
 }
 
@@ -301,6 +596,11 @@ async function loadMessages(){
   lastMessageIds=ids;
   messagesBox.replaceChildren();
 
+  if(rows.length===0){
+   messagesBox.innerHTML='<div class="empty">هنوز پیامی ارسال نشده است.<br>اولین پیام را تو بفرست! ✦</div>';
+   return;
+  }
+
   rows.forEach(row=>{
 
    const box=document.createElement("div");
@@ -313,7 +613,7 @@ async function loadMessages(){
    message.textContent=row.message || "";
 
    const time=document.createElement("small");
-   time.textContent=new Date(row.createdAt).toLocaleString("fa-IR");
+   time.textContent=new Date(row.createdAt).toLocaleTimeString("fa-IR");
 
    box.append(name,message,time);
    messagesBox.appendChild(box);
@@ -344,15 +644,13 @@ async function sendMessage(){
    databaseId:DATABASE_ID,
    tableId:TABLE_ID,
    rowId:ID.unique(),
-
    data:{
-    message:message,
+    message,
     sender:currentUser.$id,
     senderName:currentUser.name || "دانش‌آموز",
     createdAt:new Date().toISOString(),
     room:"general"
    }
-
   });
 
   input.value="";
