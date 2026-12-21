@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMORA | گفت‌وگوی زنده</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Tahoma,sans-serif;
+ background:linear-gradient(135deg,#080b20,#17113b,#071c35);
+ color:white;min-height:100vh;padding:15px;
+}
+.container{max-width:750px;margin:25px auto}
+header{text-align:center;padding:20px}
+h1{color:#66eaff;letter-spacing:3px}
+.chat{
+ background:#ffffff10;border:1px solid #ffffff25;
+ border-radius:20px;padding:15px;
+}
+#messages{
+ height:55vh;min-height:300px;overflow-y:auto;
+ display:flex;flex-direction:column;gap:12px;
+ padding:10px;
+}
+.msg{
+ background:#172440;padding:13px;
+ border-radius:13px;max-width:90%;
+ overflow-wrap:anywhere;
+}
+.msg strong{color:#66eaff;display:block;margin-bottom:7px}
+.msg small{color:#aaa;display:block;margin-top:7px}
+.form{display:flex;gap:8px;margin-top:15px}
+input{
+ flex:1;min-width:0;padding:14px;
+ border:1px solid #445;border-radius:12px;
+ background:#11182c;color:white;font-size:15px;
+}
+button{
+ border:0;border-radius:12px;padding:13px 18px;
+ background:linear-gradient(90deg,#00cfff,#7965ff);
+ color:white;font-weight:bold;cursor:pointer;
+}
+#status{text-align:center;color:#66eaff;padding:10px}
+.back{display:block;text-align:center;color:#66eaff;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>LUMORA</h1>
+<p>💬 اتاق گفت‌وگوی دانش‌آموزان</p>
+</header><div class="chat">
+<div id="status">در حال اتصال...</div>
+<div id="messages"></div>
+<div class="form">
+<input id="messageInput" maxlength="2000"
+ placeholder="پیام خود را بنویس...">
+<button id="sendButton">ارسال</button>
+</div>
+</div><a class="back" href="dashboard.html">بازگشت به داشبورد</a>
+
+</div><script type="module">
+import {
+ Client, Account, TablesDB, ID, Query
+} from "https://cdn.jsdelivr.net/npm/appwrite/+esm";
+
+const ENDPOINT="https://fra.cloud.appwrite.io/v1";
+const PROJECT_ID="6b28f6e100374ed2830a";
+const DATABASE_ID="lumora-chat";
+const TABLE_ID="messages";
+
+const client=new Client()
+ .setEndpoint(ENDPOINT)
+ .setProject(PROJECT_ID);
+
+const account=new Account(client);
+const tablesDB=new TablesDB(client);
+
+let currentUser=null;
+let lastMessageIds="";
+
+const messagesBox=document.getElementById("messages");
+const statusBox=document.getElementById("status");
+const input=document.getElementById("messageInput");
+const sendButton=document.getElementById("sendButton");
+
+async function start(){
+ try{
+  currentUser=await account.get();
+  statusBox.textContent="متصل شدی! می‌توانی گفت‌وگو کنی ❤️";
+  await loadMessages();
+  setInterval(loadMessages,3000);
+ }catch(error){
+  statusBox.textContent="ابتدا وارد حساب LUMORA شو.";
+  setTimeout(()=>location.href="auth.html",2000);
+ }
+}
+
+async function loadMessages(){
+ try{
+  const result=await tablesDB.listRows({
+   databaseId:DATABASE_ID,
+   tableId:TABLE_ID,
+   queries:[
+    Query.orderAsc("$createdAt"),
+    Query.limit(100)
+   ]
+  });
+
+  const rows=result.rows || [];
+  const ids=rows.map(row=>row.$id).join(",");
+
+  if(ids===lastMessageIds)return;
+  lastMessageIds=ids;
+
+  messagesBox.replaceChildren();
+
+  rows.forEach(row=>{
+   const box=document.createElement("div");
+   box.className="msg";
+
+   const name=document.createElement("strong");
+   name.textContent=row.senderName || "دانش‌آموز";
+
+   const text=document.createElement("div");
+   text.textContent=row.message || "";
+
+   const time=document.createElement("small");
+   time.textContent=new Date(row.createdAt).toLocaleString("fa-IR");
+
+   box.append(name,text,time);
+   messagesBox.appendChild(box);
+  });
+
+  messagesBox.scrollTop=messagesBox.scrollHeight;
+
+ }catch(error){
+  statusBox.textContent="خطا در دریافت پیام‌ها: "+error.message;
+ }
+}
+
+async function sendMessage(){
+ const message=input.value.trim();
+ if(!message || !currentUser)return;
+
+ sendButton.disabled=true;
+
+ try{
+  await tablesDB.createRow({
+   databaseId:DATABASE_ID,
+   tableId:TABLE_ID,
+   rowId:ID.unique(),
+   data:{
+    message:message,
+    sender:currentUser.$id,
+    senderName:currentUser.name || "دانش‌آموز",
+    createdAt:new Date().toISOString(),
+    room:"general"
+   }
+  });
+
+  input.value="";
+  await loadMessages();
+
+ }catch(error){
+  alert("پیام ارسال نشد: "+error.message);
+ }finally{
+  sendButton.disabled=false;
+ }
+}
+
+sendButton.addEventListener("click",sendMessage);
+
+input.addEventListener("keydown",event=>{
+ if(event.key==="Enter")sendMessage();
+});
+
+start();
+</script></body>
+</html>
